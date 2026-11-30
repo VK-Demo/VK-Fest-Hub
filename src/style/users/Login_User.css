@@ -708,3 +708,80 @@
     height: 36px;
   }
 }
+
+/* ==========================================================================
+   QUICK TEST ACCOUNTS SELECTOR BOX
+   ========================================================================== */
+.vk-auth-demo-box {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: #F8FAFC;
+  border: 1px dashed #CBD5E1;
+  border-radius: 10px;
+}
+
+.vk-auth-demo-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748B;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.vk-auth-demo-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.vk-auth-demo-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.vk-auth-demo-btn span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1E293B;
+  line-height: 1.2;
+}
+
+.vk-auth-demo-btn small {
+  font-size: 0.62rem;
+  color: #64748B;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.vk-auth-demo-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.vk-auth-demo-partner {
+  border-left: 3px solid #8E0D12;
+}
+.vk-auth-demo-partner:hover {
+  border-color: #8E0D12;
+  background: #FFF8F8;
+}
+
+.vk-auth-demo-services {
+  border-left: 3px solid #059669;
+}
+.vk-auth-demo-services:hover {
+  border-color: #059669;
+  background: #F0FDF4;
+}

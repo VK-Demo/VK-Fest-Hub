@@ -16,6 +16,15 @@ const DEFAULT_USERS = [
     username: 'vishnu',
     fullName: 'VishnuVK',
     email: 'vis@vkkalyanam.com',
+    mobileNo: '9876543200',
+    password: 'user@123',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'user_partner_001',
+    username: 'partner_user',
+    fullName: 'Vijay',
+    email: 'partner@vk.com',
     mobileNo: '9876543210',
     password: 'user@123',
     createdAt: new Date().toISOString(),
@@ -46,14 +55,23 @@ export const initAuthStorage = () => {
   try {
     const existingUsers = localStorage.getItem(STORAGE_KEYS.USERS);
     let users = existingUsers ? JSON.parse(existingUsers) : [];
-    const userIdx = users.findIndex(
-      (u) => u.id === 'user_001' || u.username === 'karthik' || u.username === 'vishnu'
-    );
-    if (userIdx >= 0) {
-      users[userIdx] = DEFAULT_USERS[0];
-    } else {
-      users.unshift(DEFAULT_USERS[0]);
-    }
+    
+    // Synchronize all default seed accounts
+    DEFAULT_USERS.forEach((defUser) => {
+      const userIdx = users.findIndex(
+        (u) =>
+          u.id === defUser.id ||
+          (u.email && u.email.toLowerCase() === defUser.email.toLowerCase()) ||
+          (u.mobileNo && u.mobileNo === defUser.mobileNo) ||
+          (u.username && u.username.toLowerCase() === defUser.username.toLowerCase())
+      );
+      if (userIdx >= 0) {
+        users[userIdx] = { ...users[userIdx], ...defUser };
+      } else {
+        users.push(defUser);
+      }
+    });
+
     localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
 
     const existingVendors = localStorage.getItem(STORAGE_KEYS.VENDORS);

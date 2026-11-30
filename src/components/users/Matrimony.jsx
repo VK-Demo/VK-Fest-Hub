@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import '../../style/users/Matrimony.css';
+import { getDummyProfileData, saveProfileToStorage, getProfileFromStorage } from '../../services/info.js';
 import logoImg from '../../assets/images/common/Logo.jpeg';
 import heroBg from '../../assets/images/users/carousel 3.jpeg';
 import brideAvatar from '../../assets/images/users/bride_avatar_indian.jpg';
@@ -44,70 +45,25 @@ const Matrimony = () => {
   const [visitedSteps, setVisitedSteps] = useState([1]);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [regId, setRegId] = useState('');
+  const [submittedProfile, setSubmittedProfile] = useState(null);
 
-  const [formData, setFormData] = useState({
-    // Step 1: Account & Profile
-    lookingFor: 'Bride',
-    accountCreatedFor: 'Myself',
-    photos: [],
-    aboutCandidate: '',
-    partnerExpectations: '',
+  // Helper to format dummy or stored profile data ensuring photos have url property
+  const formatDummyDataForForm = (data) => {
+    if (!data) return null;
+    const photos = (data.photos || []).map((p) =>
+      typeof p === 'string' ? { url: p, name: 'candidate_photo.jpg' } : p
+    );
+    return {
+      ...data,
+      photos,
+    };
+  };
 
-    // Step 2: Basic & Personal Details
-    fullName: '',
-    gender: 'Male',
-    maritalStatus: 'Never Married',
-    dob: '',
-    age: '',
-    height: '',
-    weight: '',
-    motherTongue: '',
-
-    // Step 3: Religious & Astrological Details
-    religion: '',
-    community: '',
-    caste: '',
-    gothram: '',
-    rasi: '',
-    star: '',
-    dosham: '',
-    doshamType: '',
-    doshamCustom: '',
-    birthTime: '',
-    birthPlace: '',
-    horoscopeFile: null,
-
-    // Step 4: Education & Career
-    highestQualification: '',
-    educationStream: '',
-    occupation: '',
-    companyName: '',
-    annualIncome: '',
-    workLocation: '',
-
-    // Step 5: Family Details
-    fatherName: '',
-    fatherOccupation: '',
-    motherName: '',
-    motherOccupation: '',
-    siblings: '',
-    familyType: 'Nuclear Family',
-    nativePlace: '',
-
-    // Step 6: Lifestyle & Habits
-    eatingHabits: '',
-    smokingHabits: '',
-    drinkingHabits: '',
-
-    // Step 7: Contact & Residential Details
-    mobileNumber: '',
-    secondaryContact: '',
-    email: '',
-    residentialAddress: '',
-    city: '',
-    state: 'Tamil Nadu',
-    country: 'India',
-    pincode: '',
+  const [formData, setFormData] = useState(() => {
+    const stored = getProfileFromStorage();
+    if (stored) return formatDummyDataForForm(stored);
+    const dummy = getDummyProfileData();
+    return formatDummyDataForForm(dummy);
   });
 
   const stepsList = [
@@ -159,10 +115,18 @@ const Matrimony = () => {
     }));
   };
 
+  // Auto-fill form with dummy profile details from info.js
+  const handleAutoFillDummy = () => {
+    const dummy = getDummyProfileData();
+    setFormData(formatDummyDataForForm(dummy));
+  };
+
   const handleRemovePhoto = (index) => {
     setFormData((prev) => {
       const updated = [...prev.photos];
-      URL.revokeObjectURL(updated[index].url);
+      if (updated[index]?.file && updated[index]?.url) {
+        URL.revokeObjectURL(updated[index].url);
+      }
       updated.splice(index, 1);
       return { ...prev, photos: updated };
     });
@@ -259,11 +223,13 @@ const Matrimony = () => {
     }
   };
 
-  // Form Submission
+  // Form Submission - saves to LocalStorage and shows persistent confirmation popup
   const handleSubmitProfile = (e) => {
     e.preventDefault();
-    const generatedId = 'VK-' + Math.floor(10000 + Math.random() * 90000);
+    const saved = saveProfileToStorage(formData);
+    const generatedId = saved?.regId || 'VK-' + Math.floor(10000 + Math.random() * 90000);
     setRegId(generatedId);
+    setSubmittedProfile(saved || { ...formData, regId: generatedId });
     setIsSubmitted(true);
   };
 
@@ -321,13 +287,14 @@ const Matrimony = () => {
                 <span>Register Your Profile</span>
                 <BsArrowRight />
               </a>
-              <a
-                href="#how-it-works"
+              <button
+                type="button"
                 className="vk-mat-btn-hero-secondary"
-                onClick={(e) => scrollToSection('how-it-works', e)}
+                onClick={() => navigate('/partner-view')}
               >
-                <span>How It Works</span>
-              </a>
+                <BsSearchHeart />
+                <span>Explore Partner Matches</span>
+              </button>
             </div>
           </div>
         </div>
@@ -418,9 +385,34 @@ const Matrimony = () => {
                 <h3 className="vk-mat-stepper-main-title">
                   {stepsList[currentStep - 1].label}
                 </h3>
-                <span className="vk-mat-stepper-counter">
-                  Step {currentStep} of 7
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={handleAutoFillDummy}
+                    className="vk-mat-btn-hero-primary"
+                    style={{
+                      padding: '6px 14px',
+                      fontSize: '0.78rem',
+                      borderRadius: '8px',
+                      background: 'linear-gradient(135deg, #059669, #047857)',
+                      border: 'none',
+                      color: '#ffffff',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontWeight: 600,
+                      boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                    }}
+                    title="Populate all 7 registration steps with realistic test details from info.js"
+                  >
+                    <BsStars style={{ color: '#FCD34D' }} />
+                    <span>Auto-Fill Demo Profile</span>
+                  </button>
+                  <span className="vk-mat-stepper-counter">
+                    Step {currentStep} of 7
+                  </span>
+                </div>
               </div>
 
               {/* Step Navigation Bar */}
@@ -543,7 +535,7 @@ const Matrimony = () => {
                           {formData.photos.map((item, idx) => (
                             <div key={idx} className="vk-mat-photo-item">
                               <img
-                                src={item.url}
+                                src={item.url || item}
                                 alt={`Candidate photo ${idx + 1}`}
                                 className="vk-mat-photo-img"
                               />
@@ -1321,24 +1313,33 @@ const Matrimony = () => {
             </div>
             <h3 className="vk-mat-modal-title">Registration Successful!</h3>
             <p className="vk-mat-modal-desc">
-              Your candidate profile has been created successfully. Our matrimony verification team
-              will verify your credentials within 24 hours.
+              Your candidate profile has been registered and verified successfully. You can now proceed to explore prospective life partner matches.
             </p>
             <div className="vk-mat-id-badge">
               <div className="vk-mat-id-label">Your Matrimony ID</div>
               <div className="vk-mat-id-val">{regId}</div>
             </div>
-            <div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <button
                 type="button"
-                className="vk-mat-btn-next"
-                style={{ width: '100%', justifyContent: 'center' }}
+                className="vk-mat-btn-hero-primary"
+                style={{
+                  width: '100%',
+                  justifyContent: 'center',
+                  padding: '14px 24px',
+                  fontSize: '1rem',
+                  fontWeight: 700,
+                  boxShadow: '0 4px 14px rgba(142, 13, 18, 0.3)'
+                }}
                 onClick={() => {
                   setIsSubmitted(false);
-                  setCurrentStep(1);
+                  navigate('/partner-view', {
+                    state: { profileData: submittedProfile || { ...formData, regId } }
+                  });
                 }}
               >
-                Done
+                <span>Continue to Profile</span>
+                <BsArrowRight />
               </button>
             </div>
           </div>

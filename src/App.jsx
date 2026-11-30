@@ -8,6 +8,8 @@ import Login_Preloader from './components/common/Login_Preloader';
 import Main_Landing_Page from './components/common/Main_Landing_Page';
 import Services_User from './components/users/Services_User';
 import Matrimony from './components/users/Matrimony';
+import Partner_View from './components/users/Partner_View';
+import Edit_profile from './components/users/Edit_profile';
 import Booking_User from './components/users/Booking_User';
 import Chat_User from './components/users/Chat_User';
 import Photos_Videos from './components/users/Photos_Videos';
@@ -69,6 +71,10 @@ function App () {
             <Route path='/' element={< Main_Landing_Page />} />
             <Route path='/services' element={< Services_User />} />
             <Route path='/matrimony' element={< Matrimony />} />
+            <Route path='/partner-view' element={< Partner_View />} />
+            <Route path='/matches' element={< Partner_View />} />
+            <Route path='/edit-profile' element={< Edit_profile />} />
+            <Route path='/edit_profile' element={< Edit_profile />} />
             <Route path='/booking' element={< Booking_User />} />
             <Route path='/chats' element={< Chat_User />} />
             <Route path='/chat' element={< Chat_User />} />

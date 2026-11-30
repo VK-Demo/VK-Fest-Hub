@@ -4,6 +4,10 @@ import '../../style/users/Login_User.css';
 import logoImg from '../../assets/images/common/Logo.jpeg';
 import { loginUser, getUsers } from '../../services/authStorage';
 import {
+  getUserLoginDestination,
+  DUMMY_PARTNER_VIEW_USER,
+} from '../../services/info.js';
+import {
   BsEye,
   BsEyeSlash,
   BsEnvelopeFill,
@@ -72,10 +76,21 @@ const Login_User = () => {
         setErrorMsg(result.message);
         return;
       }
-      setSuccessMsg(`Welcome back, ${result.user.fullName || result.user.username}! Redirecting...`);
-      setTimeout(() => {
-        navigate('/services');
-      }, 700);
+
+      // Check destination routing based on email/phone registered in matrimony
+      const routing = getUserLoginDestination(result.user || cleanId);
+
+      if (routing.destination === '/partner-view') {
+        setSuccessMsg(`Welcome, ${result.user.fullName || result.user.username}! Loading your Matrimony Partner Dashboard...`);
+        setTimeout(() => {
+          navigate('/partner-view', { state: { profileData: routing.profile } });
+        }, 700);
+      } else {
+        setSuccessMsg(`Welcome back, ${result.user.fullName || result.user.username}! Redirecting to Services...`);
+        setTimeout(() => {
+          navigate('/services');
+        }, 700);
+      }
     } else if (otp.trim()) {
       // 2. OTP Login
       if (otp.trim().length < 4) {
@@ -91,14 +106,15 @@ const Login_User = () => {
           (u.username && u.username.toLowerCase() === cleanId.toLowerCase())
       );
 
+      let sessionUser = null;
       if (matched) {
         const { password: _, ...userSession } = matched;
+        sessionUser = userSession;
         localStorage.setItem(
           'vk_current_session',
           JSON.stringify({ role: 'user', user: userSession, loggedInAt: new Date().toISOString() })
         );
         window.dispatchEvent(new Event('vk_auth_change'));
-        setSuccessMsg(`OTP verified! Welcome back, ${matched.fullName || matched.username}!`);
       } else {
         // Create demo session for the verified mobile/email
         const newSessionUser = {
@@ -108,17 +124,28 @@ const Login_User = () => {
           email: cleanId.includes('@') ? cleanId : '',
           mobileNo: cleanId.includes('@') ? '' : cleanId,
         };
+        sessionUser = newSessionUser;
         localStorage.setItem(
           'vk_current_session',
           JSON.stringify({ role: 'user', user: newSessionUser, loggedInAt: new Date().toISOString() })
         );
         window.dispatchEvent(new Event('vk_auth_change'));
-        setSuccessMsg('OTP verified successfully! Redirecting...');
       }
 
-      setTimeout(() => {
-        navigate('/services');
-      }, 700);
+      // Check destination routing based on email/phone registered in matrimony
+      const routing = getUserLoginDestination(sessionUser || cleanId);
+
+      if (routing.destination === '/partner-view') {
+        setSuccessMsg('OTP verified! Loading your Matrimony Partner Dashboard...');
+        setTimeout(() => {
+          navigate('/partner-view', { state: { profileData: routing.profile } });
+        }, 700);
+      } else {
+        setSuccessMsg(matched ? `OTP verified! Welcome back, ${matched.fullName || matched.username}!` : 'OTP verified successfully! Redirecting to Services...');
+        setTimeout(() => {
+          navigate('/services');
+        }, 700);
+      }
     } else {
       setErrorMsg('Please enter your Password OR request an OTP to log in.');
     }
@@ -186,6 +213,40 @@ const Login_User = () => {
               <BsCheckCircleFill /> {successMsg}
             </div>
           )}
+
+          {/* Quick Demo Test Accounts Box */}
+          <div className="vk-auth-demo-box">
+            <div className="vk-auth-demo-title">⚡ Quick Test Accounts:</div>
+            <div className="vk-auth-demo-buttons">
+              <button
+                type="button"
+                className="vk-auth-demo-btn vk-auth-demo-partner"
+                onClick={() => {
+                  setIdentifier(DUMMY_PARTNER_VIEW_USER.email);
+                  setPassword(DUMMY_PARTNER_VIEW_USER.password);
+                  setAgreeTerms(true);
+                }}
+                title="Click to fill Partner View User (partner@vk.com / 9876543210)"
+              >
+                <span>💑 Partner View</span>
+                <small>{DUMMY_PARTNER_VIEW_USER.email} / {DUMMY_PARTNER_VIEW_USER.mobileNo}</small>
+              </button>
+
+              <button
+                type="button"
+                className="vk-auth-demo-btn vk-auth-demo-services"
+                onClick={() => {
+                  setIdentifier('vis@vkkalyanam.com');
+                  setPassword('user@123');
+                  setAgreeTerms(true);
+                }}
+                title="Click to fill Services User (vis@vkkalyanam.com / 9876543200)"
+              >
+                <span>🛍️ Services User</span>
+                <small>vis@vkkalyanam.com / 9876543200</small>
+              </button>
+            </div>
+          </div>
 
           {/* Main Credentials Form */}
           <form className="vk-auth-form" onSubmit={handleSubmit}>
